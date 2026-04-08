@@ -1,0 +1,260 @@
+{
+	"info": {
+		"name": "Desafío Empleados API",
+		"description": "Collection para probar los endpoints de gestión de empleados",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		}
+	],
+	"item": [
+		{
+			"name": "Empleados",
+			"item": [
+				{
+					"name": "Listar Empleados",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Retorna la lista completa de empleados en formato JSON"
+					}
+				},
+				{
+					"name": "Crear Empleado - Caso Exitoso",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Juan\",\n    \"apellido\": \"Pérez\",\n    \"rut\": \"12345678-5\",\n    \"cargo\": \"Desarrollador\",\n    \"salarioBase\": 800000,\n    \"bono\": 100000,\n    \"descuentos\": 50000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Crea un empleado con datos válidos"
+					}
+				},
+				{
+					"name": "Crear Empleado - Segundo empleado",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"María\",\n    \"apellido\": \"González\",\n    \"rut\": \"11111111-1\",\n    \"cargo\": \"Analista\",\n    \"salarioBase\": 600000,\n    \"bono\": 50000,\n    \"descuentos\": 30000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Crea un segundo empleado para probar la lista"
+					}
+				},
+				{
+					"name": "Crear Empleado - RUT Duplicado (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Pedro\",\n    \"apellido\": \"López\",\n    \"rut\": \"12345678-5\",\n    \"cargo\": \"Tester\",\n    \"salarioBase\": 500000,\n    \"bono\": 0,\n    \"descuentos\": 0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Debe retornar HTTP 400 por RUT duplicado"
+					}
+				},
+				{
+					"name": "Crear Empleado - Salario bajo (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Carlos\",\n    \"apellido\": \"Díaz\",\n    \"rut\": \"9876543-2\",\n    \"cargo\": \"Junior\",\n    \"salarioBase\": 300000,\n    \"bono\": 0,\n    \"descuentos\": 0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Debe retornar HTTP 400 por salario menor a $400,000"
+					}
+				},
+				{
+					"name": "Crear Empleado - Bono excede 50% (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Ana\",\n    \"apellido\": \"Muñoz\",\n    \"rut\": \"15432879-6\",\n    \"cargo\": \"Gerente\",\n    \"salarioBase\": 500000,\n    \"bono\": 300000,\n    \"descuentos\": 0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Debe retornar HTTP 400 porque el bono supera el 50% del salario base"
+					}
+				},
+				{
+					"name": "Crear Empleado - Descuentos exceden salario (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Luis\",\n    \"apellido\": \"Rojas\",\n    \"rut\": \"18765432-3\",\n    \"cargo\": \"Contador\",\n    \"salarioBase\": 500000,\n    \"bono\": 0,\n    \"descuentos\": 600000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Debe retornar HTTP 400 porque los descuentos superan el salario base"
+					}
+				},
+				{
+					"name": "Crear Empleado - Campos vacíos (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"\",\n    \"apellido\": \"\",\n    \"rut\": \"\",\n    \"cargo\": \"\",\n    \"salarioBase\": null\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Debe retornar HTTP 400 con múltiples errores de validación"
+					}
+				},
+				{
+					"name": "Crear Empleado - RUT inválido (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Test\",\n    \"apellido\": \"Test\",\n    \"rut\": \"12345678-0\",\n    \"cargo\": \"Test\",\n    \"salarioBase\": 500000,\n    \"bono\": 0,\n    \"descuentos\": 0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Debe retornar HTTP 400 por dígito verificador incorrecto"
+					}
+				},
+				{
+					"name": "Eliminar Empleado - Caso Exitoso",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados?id=1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"],
+							"query": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Elimina el empleado con ID 1"
+					}
+				},
+				{
+					"name": "Eliminar Empleado - No existe (404)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados?id=999",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"],
+							"query": [
+								{
+									"key": "id",
+									"value": "999"
+								}
+							]
+						},
+						"description": "Debe retornar HTTP 404 porque el empleado no existe"
+					}
+				},
+				{
+					"name": "Eliminar Empleado - Sin ID (400)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/empleados",
+							"host": ["{{base_url}}"],
+							"path": ["api", "empleados"]
+						},
+						"description": "Debe retornar HTTP 400 por falta del parámetro id"
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Empleados</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        /* Formulario */
+        .form-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .form-card h2 {
+            margin-bottom: 16px;
+            color: #34495e;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #555;
+        }
+
+        .form-group input {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .form-group input.input-error {
+            border-color: #e74c3c;
+        }
+
+        .field-error {
+            color: #e74c3c;
+            font-size: 0.8rem;
+            margin-top: 2px;
+            min-height: 18px;
+        }
+
+        .form-actions {
+            margin-top: 16px;
+            text-align: right;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: #2980b9; }
+        .btn-primary:disabled { background: #95a5a6; cursor: not-allowed; }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: #fff;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger:hover { background: #c0392b; }
+
+        /* Mensajes */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert-error {
+            background: #fdecea;
+            color: #c0392b;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        /* Tabla */
+        .table-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .table-card h2 {
+            margin-bottom: 16px;
+            color: #34495e;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: #34495e;
+            color: #fff;
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+
+        tbody tr:hover { background: #f8f9fa; }
+
+        .empty-row td {
+            text-align: center;
+            color: #999;
+            padding: 24px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Gestión de Empleados</h1>
+
+    <div id="alertSuccess" class="alert alert-success"></div>
+    <div id="alertError" class="alert alert-error"></div>
+
+    <div class="form-card">
+        <h2>Agregar Empleado</h2>
+        <form id="formEmpleado" novalidate>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" id="nombre" placeholder="Ej: Juan">
+                    <div class="field-error" id="errorNombre"></div>
+                </div>
+                <div class="form-group">
+                    <label for="apellido">Apellido</label>
+                    <input type="text" id="apellido" placeholder="Ej: Pérez">
+                    <div class="field-error" id="errorApellido"></div>
+                </div>
+                <div class="form-group">
+                    <label for="rut">RUT</label>
+                    <input type="text" id="rut" placeholder="Ej: 12345678-5">
+                    <div class="field-error" id="errorRut"></div>
+                </div>
+                <div class="form-group">
+                    <label for="cargo">Cargo</label>
+                    <input type="text" id="cargo" placeholder="Ej: Desarrollador">
+                    <div class="field-error" id="errorCargo"></div>
+                </div>
+                <div class="form-group">
+                    <label for="salarioBase">Salario Base ($)</label>
+                    <input type="number" id="salarioBase" placeholder="Mínimo 400,000" min="0">
+                    <div class="field-error" id="errorSalarioBase"></div>
+                </div>
+                <div class="form-group">
+                    <label for="bono">Bono ($)</label>
+                    <input type="number" id="bono" placeholder="Máx. 50% del salario" min="0" value="0">
+                    <div class="field-error" id="errorBono"></div>
+                </div>
+                <div class="form-group">
+                    <label for="descuentos">Descuentos ($)</label>
+                    <input type="number" id="descuentos" placeholder="No mayor al salario" min="0" value="0">
+                    <div class="field-error" id="errorDescuentos"></div>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar Empleado</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <h2>Lista de Empleados</h2>
+        <div id="loading" class="loading">Cargando empleados...</div>
+        <table id="tablaEmpleados" style="display:none;">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>RUT</th>
+                    <th>Cargo</th>
+                    <th>Salario Base</th>
+                    <th>Bono</th>
+                    <th>Descuentos</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyEmpleados"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    (function () {
+        'use strict';
+
+        var API_URL = '/api/empleados';
+
+        // ==================== Utilidades ====================
+
+        function formatMoney(value) {
+            return '$' + Number(value).toLocaleString('es-CL');
+        }
+
+        function limpiarErrores() {
+            document.querySelectorAll('.field-error').forEach(function (el) {
+                el.textContent = '';
+            });
+            document.querySelectorAll('.input-error').forEach(function (el) {
+                el.classList.remove('input-error');
+            });
+        }
+
+        function mostrarErrorCampo(campo, mensaje) {
+            var input = document.getElementById(campo);
+            var errorDiv = document.getElementById('error' + campo.charAt(0).toUpperCase() + campo.slice(1));
+            if (input) input.classList.add('input-error');
+            if (errorDiv) errorDiv.textContent = mensaje;
+        }
+
+        function mostrarAlerta(tipo, mensaje) {
+            var el = tipo === 'success'
+                ? document.getElementById('alertSuccess')
+                : document.getElementById('alertError');
+            var otro = tipo === 'success'
+                ? document.getElementById('alertError')
+                : document.getElementById('alertSuccess');
+
+            otro.style.display = 'none';
+            el.textContent = mensaje;
+            el.style.display = 'block';
+
+            setTimeout(function () {
+                el.style.display = 'none';
+            }, 5000);
+        }
+
+        // ==================== Validación RUT ====================
+
+        function validarRut(rut) {
+            if (!rut || rut.trim() === '') return false;
+
+            var limpio = rut.replace(/\./g, '').replace(/-/g, '').trim().toUpperCase();
+            if (limpio.length < 2) return false;
+
+            var cuerpo = limpio.substring(0, limpio.length - 1);
+            var dvIngresado = limpio.charAt(limpio.length - 1);
+
+            if (!/^\d+$/.test(cuerpo)) return false;
+
+            var suma = 0;
+            var multiplicador = 2;
+            for (var i = cuerpo.length - 1; i >= 0; i--) {
+                suma += parseInt(cuerpo.charAt(i), 10) * multiplicador;
+                multiplicador = multiplicador === 7 ? 2 : multiplicador + 1;
+            }
+
+            var resto = 11 - (suma % 11);
+            var dvCalculado;
+            if (resto === 11) dvCalculado = '0';
+            else if (resto === 10) dvCalculado = 'K';
+            else dvCalculado = String(resto);
+
+            return dvIngresado === dvCalculado;
+        }
+
+        // ==================== Validación Frontend ====================
+
+        function validarFormulario() {
+            limpiarErrores();
+            var valido = true;
+
+            var nombre = document.getElementById('nombre').value.trim();
+            var apellido = document.getElementById('apellido').value.trim();
+            var rut = document.getElementById('rut').value.trim();
+            var cargo = document.getElementById('cargo').value.trim();
+            var salarioBase = document.getElementById('salarioBase').value;
+            var bono = document.getElementById('bono').value;
+            var descuentos = document.getElementById('descuentos').value;
+
+            if (!nombre) {
+                mostrarErrorCampo('nombre', 'El nombre es requerido');
+                valido = false;
+            }
+
+            if (!apellido) {
+                mostrarErrorCampo('apellido', 'El apellido es requerido');
+                valido = false;
+            }
+
+            if (!rut) {
+                mostrarErrorCampo('rut', 'El RUT es requerido');
+                valido = false;
+            } else if (!validarRut(rut)) {
+                mostrarErrorCampo('rut', 'El formato del RUT es inválido');
+                valido = false;
+            }
+
+            if (!cargo) {
+                mostrarErrorCampo('cargo', 'El cargo es requerido');
+                valido = false;
+            }
+
+            if (!salarioBase || salarioBase === '') {
+                mostrarErrorCampo('salarioBase', 'El salario base es requerido');
+                valido = false;
+            } else if (parseFloat(salarioBase) < 400000) {
+                mostrarErrorCampo('salarioBase', 'El salario base no puede ser menor a $400,000');
+                valido = false;
+            }
+
+            var salarioNum = parseFloat(salarioBase) || 0;
+            var bonoNum = parseFloat(bono) || 0;
+            var descuentosNum = parseFloat(descuentos) || 0;
+
+            if (bonoNum > salarioNum * 0.5) {
+                mostrarErrorCampo('bono', 'El bono no puede superar el 50% del salario base');
+                valido = false;
+            }
+
+            if (descuentosNum > salarioNum) {
+                mostrarErrorCampo('descuentos', 'Los descuentos no pueden ser mayores al salario base');
+                valido = false;
+            }
+
+            return valido;
+        }
+
+        // ==================== AJAX ====================
+
+        function cargarEmpleados() {
+            var loading = document.getElementById('loading');
+            var tabla = document.getElementById('tablaEmpleados');
+            var tbody = document.getElementById('tbodyEmpleados');
+
+            loading.style.display = 'block';
+            tabla.style.display = 'none';
+
+            fetch(API_URL)
+                .then(function (response) {
+                    if (!response.ok) throw new Error('Error al cargar empleados');
+                    return response.json();
+                })
+                .then(function (empleados) {
+                    tbody.innerHTML = '';
+
+                    if (empleados.length === 0) {
+                        var tr = document.createElement('tr');
+                        tr.className = 'empty-row';
+                        tr.innerHTML = '<td colspan="9">No hay empleados registrados</td>';
+                        tbody.appendChild(tr);
+                    } else {
+                        empleados.forEach(function (emp) {
+                            var tr = document.createElement('tr');
+                            tr.innerHTML =
+                                '<td>' + emp.id + '</td>' +
+                                '<td>' + emp.nombre + '</td>' +
+                                '<td>' + emp.apellido + '</td>' +
+                                '<td>' + emp.rut + '</td>' +
+                                '<td>' + emp.cargo + '</td>' +
+                                '<td>' + formatMoney(emp.salarioBase) + '</td>' +
+                                '<td>' + formatMoney(emp.bono) + '</td>' +
+                                '<td>' + formatMoney(emp.descuentos) + '</td>' +
+                                '<td><button class="btn btn-danger" data-id="' + emp.id + '">Eliminar</button></td>';
+                            tbody.appendChild(tr);
+                        });
+                    }
+
+                    loading.style.display = 'none';
+                    tabla.style.display = 'table';
+                })
+                .catch(function (error) {
+                    loading.textContent = 'Error al cargar empleados';
+                    console.error(error);
+                });
+        }
+
+        function agregarEmpleado(empleado) {
+            var btnGuardar = document.getElementById('btnGuardar');
+            btnGuardar.disabled = true;
+            btnGuardar.textContent = 'Guardando...';
+
+            fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(empleado)
+            })
+                .then(function (response) {
+                    return response.json().then(function (data) {
+                        return { ok: response.ok, status: response.status, data: data };
+                    });
+                })
+                .then(function (result) {
+                    if (result.ok) {
+                        mostrarAlerta('success', 'Empleado agregado correctamente');
+                        document.getElementById('formEmpleado').reset();
+                        document.getElementById('bono').value = '0';
+                        document.getElementById('descuentos').value = '0';
+                        limpiarErrores();
+                        cargarEmpleados();
+                    } else {
+                        var errores = result.data.errores || ['Error desconocido'];
+                        mostrarAlerta('error', errores.join('. '));
+                    }
+                })
+                .catch(function (error) {
+                    mostrarAlerta('error', 'Error de conexión con el servidor');
+                    console.error(error);
+                })
+                .finally(function () {
+                    btnGuardar.disabled = false;
+                    btnGuardar.textContent = 'Guardar Empleado';
+                });
+        }
+
+        function eliminarEmpleado(id) {
+            if (!confirm('¿Está seguro de eliminar este empleado?')) return;
+
+            fetch(API_URL + '?id=' + id, { method: 'DELETE' })
+                .then(function (response) {
+                    if (response.ok) {
+                        mostrarAlerta('success', 'Empleado eliminado correctamente');
+                        cargarEmpleados();
+                    } else {
+                        return response.json().then(function (data) {
+                            mostrarAlerta('error', data.errores ? data.errores.join('. ') : 'Error al eliminar');
+                        });
+                    }
+                })
+                .catch(function (error) {
+                    mostrarAlerta('error', 'Error de conexión con el servidor');
+                    console.error(error);
+                });
+        }
+
+        // ==================== Event Listeners ====================
+
+        document.getElementById('formEmpleado').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            if (!validarFormulario()) return;
+
+            var empleado = {
+                nombre: document.getElementById('nombre').value.trim(),
+                apellido: document.getElementById('apellido').value.trim(),
+                rut: document.getElementById('rut').value.trim(),
+                cargo: document.getElementById('cargo').value.trim(),
+                salarioBase: parseFloat(document.getElementById('salarioBase').value),
+                bono: parseFloat(document.getElementById('bono').value) || 0,
+                descuentos: parseFloat(document.getElementById('descuentos').value) || 0
+            };
+
+            agregarEmpleado(empleado);
+        });
+
+        document.getElementById('tbodyEmpleados').addEventListener('click', function (e) {
+            if (e.target && e.target.classList.contains('btn-danger')) {
+                var id = e.target.getAttribute('data-id');
+                eliminarEmpleado(id);
+            }
+        });
+
+        // Cargar empleados al iniciar
+        cargarEmpleados();
+    })();
+</script>
+</body>
+</html>
