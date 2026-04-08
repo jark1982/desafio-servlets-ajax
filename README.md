@@ -23,7 +23,7 @@ Aplicación web de gestión de empleados implementada con **Java 8**, **Spring B
 
 ```bash
 # Clonar el repositorio
-git clone <url-del-repositorio>
+git clone https://github.com/jark1982/desafio-servlets-ajax.git
 cd desafio-servlets-ajax
 
 # Compilar y ejecutar
@@ -105,6 +105,49 @@ src/main/resources/
 └── static/
     └── index.html                   # Interfaz web con AJAX
 ```
+
+## Pruebas con Postman
+
+Se incluye una coleccion de Postman con 12 requests listos para validar todos los endpoints y reglas de negocio.
+
+### Importar la coleccion
+
+1. Abrir Postman
+2. Click en **File > Import**
+3. Seleccionar el archivo `Desafio_Empleados.postman_collection.json` ubicado en la raiz del proyecto
+
+### Requests incluidos
+
+| # | Request | Metodo | Respuesta esperada |
+|---|---------|--------|--------------------|
+| 1 | Listar Empleados | GET | 200 - Lista JSON |
+| 2 | Crear Empleado - Caso exitoso | POST | 201 - Empleado creado |
+| 3 | Crear Empleado - Segundo empleado | POST | 201 - Empleado creado |
+| 4 | Crear Empleado - RUT duplicado | POST | 400 - Error validacion |
+| 5 | Crear Empleado - Salario bajo | POST | 400 - Error validacion |
+| 6 | Crear Empleado - Bono excede 50% | POST | 400 - Error validacion |
+| 7 | Crear Empleado - Descuentos exceden salario | POST | 400 - Error validacion |
+| 8 | Crear Empleado - Campos vacios | POST | 400 - Error validacion |
+| 9 | Crear Empleado - RUT invalido | POST | 400 - Error validacion |
+| 10 | Eliminar Empleado - Caso exitoso | DELETE | 200 - Eliminado |
+| 11 | Eliminar Empleado - No existe | DELETE | 404 - No encontrado |
+| 12 | Eliminar Empleado - Sin ID | DELETE | 400 - Error validacion |
+
+> La coleccion usa la variable `{{base_url}}` configurada como `http://localhost:8080`. Asegurese de tener la aplicacion corriendo antes de ejecutar los requests.
+
+## Tests Unitarios y de Integracion
+
+El proyecto incluye 30 tests automatizados:
+
+```bash
+mvn test
+```
+
+| Clase | Tests | Tipo |
+|-------|-------|------|
+| `RutValidatorTest` | 7 | Unitario - Validacion de RUT chileno |
+| `EmpleadoRepositoryTest` | 9 | Unitario - Operaciones JDBC sobre H2 |
+| `EmpleadoServletTest` | 14 | Integracion - Endpoints HTTP completos |
 
 ## Consola H2
 
